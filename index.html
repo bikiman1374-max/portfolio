@@ -223,14 +223,33 @@
   }
   .contact-box h2{font-size:clamp(1.4rem,3vw,1.8rem);margin:0 0 .6rem;letter-spacing:-.02em}
   .contact-box p{margin:0 0 1.2rem;color:var(--muted)}
-  .notice{
-    display:flex;gap:.75rem;align-items:flex-start;
-    background:#fffbeb;border:1px solid #fde68a;border-radius:12px;
-    padding:.95rem 1.05rem;font-size:.9rem;color:#78350f;
+  .contact-points{
+    list-style:none;margin:0;padding:0;display:grid;gap:.55rem;font-size:.92rem;color:var(--ink-soft);
   }
-  .notice strong{display:block;margin-bottom:.15rem;color:#92400e}
+  .contact-points li{display:flex;gap:.55rem;align-items:flex-start}
+  .contact-points li::before{
+    content:"";flex:none;width:7px;height:7px;border-radius:50%;margin-top:.55rem;
+    background:var(--accent);
+  }
   .contact-actions{display:flex;flex-direction:column;gap:.6rem}
   .contact-actions .btn{width:100%}
+  .mail-row{
+    display:flex;align-items:center;justify-content:space-between;gap:.6rem;
+    border:1px solid var(--line);border-radius:12px;background:var(--bg);
+    padding:.55rem .65rem .55rem .9rem;margin-top:.15rem;
+  }
+  .mail-addr{
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:.9rem;color:var(--ink);text-decoration:none;overflow-wrap:anywhere;
+  }
+  .mail-addr:hover{text-decoration:underline}
+  .copy-btn{
+    flex:none;min-height:36px;padding:.35rem .8rem;border-radius:9px;cursor:pointer;
+    border:1px solid var(--line);background:#fff;color:var(--ink-soft);
+    font:inherit;font-size:.82rem;font-weight:700;
+  }
+  .copy-btn:hover{border-color:#cbd5e1;color:var(--ink)}
+  .copy-btn.done{background:var(--accent-soft);border-color:#c7d2fe;color:var(--accent)}
   .contact-small{font-size:.82rem;color:var(--muted);margin:.9rem 0 0}
 
   /* footer */
@@ -439,19 +458,21 @@
         <div>
           <p class="sec-kicker">Contact</p>
           <h2 id="contact-title">제작 문의</h2>
-          <p>매장 홍보 쇼츠나 안내 페이지가 필요하시면 문의를 남겨 주세요. 확인한 뒤 가능한 범위와 일정을 안내드립니다.</p>
-          <div class="notice" role="status">
-            <span aria-hidden="true">⏳</span>
-            <div>
-              <strong>문의 연결 준비 중</strong>
-              구글 폼 또는 공식 이메일 확정 후 바로 연결됩니다.
-            </div>
-          </div>
+          <p>매장 홍보 쇼츠·안내 페이지, 웹툰·AI 영상 협업 문의를 받습니다. 아래 구글 폼에 남겨 주시면 확인한 뒤 가능한 범위와 일정을 안내드립니다.</p>
+          <ul class="contact-points">
+            <li>성함·연락처·문의 유형만 적으면 접수됩니다.</li>
+            <li>원하시는 내용·일정·예산은 선택 항목입니다.</li>
+            <li>접수 내용은 공식 이메일로만 확인합니다.</li>
+          </ul>
         </div>
         <div class="contact-actions">
-          <button class="btn btn-primary" type="button" aria-disabled="true" disabled>제작 문의 · 준비 중</button>
-          <button class="btn btn-ghost" type="button" aria-disabled="true" disabled>이메일 보내기 · 준비 중</button>
-          <p class="contact-small">문의 창구가 정해지면 이 자리에 바로 연결됩니다.</p>
+          <a class="btn btn-primary" href="https://docs.google.com/forms/d/e/1FAIpQLSeFb67unJ5uoVNpw8bRxQzbANGycgth5VtU4zlQuntSGmeWYg/viewform" target="_blank" rel="noopener">구글 폼으로 문의하기</a>
+          <a class="btn btn-ghost" href="mailto:bikiman1374@gmail.com?subject=%5B%EC%84%B8%EC%83%81%EC%B0%BD%EC%9E%91%5D%20%EC%A0%9C%EC%9E%91%20%EB%AC%B8%EC%9D%98">이메일로 문의하기</a>
+          <div class="mail-row">
+            <a class="mail-addr" href="mailto:bikiman1374@gmail.com">bikiman1374@gmail.com</a>
+            <button class="copy-btn" type="button" data-copy="bikiman1374@gmail.com" aria-label="이메일 주소 복사">복사</button>
+          </div>
+          <p class="contact-small">폼이 열리지 않으면 위 이메일 주소로 보내 주세요.</p>
         </div>
       </div>
     </div>
@@ -464,5 +485,39 @@
     <span>© 2026 세상창작. 이미지·음성 일부는 AI 생성 도구로 제작했습니다.</span>
   </div>
 </footer>
+<script>
+  (function () {
+    function fallbackCopy(text, done) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      document.body.appendChild(ta);
+      ta.select();
+      try { if (document.execCommand('copy')) done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    document.querySelectorAll('.copy-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var text = btn.getAttribute('data-copy') || '';
+        var label = btn.textContent;
+        function done() {
+          btn.textContent = '복사됨';
+          btn.classList.add('done');
+          window.setTimeout(function () {
+            btn.textContent = label;
+            btn.classList.remove('done');
+          }, 1600);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text, done); });
+        } else {
+          fallbackCopy(text, done);
+        }
+      });
+    });
+  })();
+</script>
 </body>
 </html>
